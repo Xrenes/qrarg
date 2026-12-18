@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="robots" content="noindex" />
+    <script>
+      (function () {
+        var base = "/qrarg", real = window.fetch;
+        var reply = function (status, body) {
+          return Promise.resolve(new Response(JSON.stringify(body), { status: status, headers: { 'Content-Type': 'application/json' } }));
+        };
+        window.fetch = function (input, init) {
+          var url = new URL(typeof input === 'string' ? input : input.url || String(input), location.href);
+          var isData = url.origin === location.origin && /^\/(api|auth|research\/api|course\/api|adminportal\/api)\//.test(url.pathname);
+          if (!isData) return real.apply(window, arguments);
+          var method = ((init && init.method) || 'GET').toUpperCase();
+          if (method !== 'GET') return reply(403, { detail: 'This is a view-only preview. Signing in and sending forms are switched off.' });
+          if (url.pathname.indexOf('/auth/') === 0) return reply(url.pathname === '/auth/me/' ? 401 : 404, { detail: 'Not available in this preview.' });
+          var name = (url.pathname + url.search).replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
+          return real(base + '/site-data/' + name + '.json').then(function (r) {
+            return r.ok ? r : reply(404, { detail: 'Not found.' });
+          });
+        };
+      })();
+    </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peoples · QRARG</title>
+<meta name="description" content="Academics, researchers and industry experts of the Quantum Robotics & Automation Research Group.">
+<link rel="icon" type="image/png" href="/qrarg/favicon-round.png">
+<link rel="stylesheet" href="/qrarg/people/people.css">
+<script type="module" src="/qrarg/people/js/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/qrarg/" title="QRARG home"><img src="/qrarg/quantum_robotics_automation_research_group_logo.jpg" alt="QRARG"><span>Quantum Robotics &amp;<br>Automation Research Group</span></a>
+    <nav class="main" aria-label="Main">
+      <a href="/qrarg/">Home</a>
+      <a href="/qrarg/projects">Projects</a>
+      <a href="/qrarg/publications">Publications</a>
+      <a href="#/" class="on keep" aria-current="page">Peoples</a>
+      <a href="/qrarg/courses">Courses</a>
+      <div class="acct keep" id="acct"></div>
+    </nav>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<div id="toasts" aria-live="polite"></div>
+<!-- Same footer as the main site (src/components/Footer.jsx): change both together. -->
+<footer class="site">
+  <div class="cols">
+    <div>
+      <a class="fbrand" href="/qrarg/"><img src="/qrarg/quantum_robotics_automation_research_group_logo.jpg" alt="QRARG"><span>Quantum Robotics &amp;<br>Automation Research Group</span></a>
+      <p>Pioneering the future of quantum robotics and AI through cutting-edge research and innovation.</p>
+    </div>
+    <div>
+      <h2>Research</h2>
+      <ul>
+        <li><a href="/qrarg/projects?area=robotics">Robotics &amp; Automation</a></li>
+        <li><a href="/qrarg/projects?area=artificial-intelligence">Artificial Intelligence</a></li>
+        <li><a href="/qrarg/projects?area=quantum-computing">Quantum Computing</a></li>
+        <li><a href="/qrarg/publications">Publications</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Programs</h2>
+      <ul>
+        <li><a href="/qrarg/join">Internship Program</a></li>
+        <li><a href="/qrarg/join">QRARG Membership</a></li>
+        <li><a href="/qrarg/join">Research Collaboration</a></li>
+        <li><a href="/qrarg/awards">Awards &amp; Recognition</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="/qrarg/#about">About Us</a></li>
+        <li><a href="/qrarg/#team">Peoples</a></li>
+        <li><a href="/qrarg/courses">Courses</a></li>
+        <li><a href="/qrarg/#contact">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="copy">© <span id="year">2026</span> Quantum Robotics &amp; Automation Research Group (QRARG). All rights reserved.</p>
+</footer>
+</body>
+</html>

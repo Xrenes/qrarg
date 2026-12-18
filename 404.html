@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta name="robots" content="noindex" />
+    <script>
+      (function () {
+        var base = "/qrarg", real = window.fetch;
+        var reply = function (status, body) {
+          return Promise.resolve(new Response(JSON.stringify(body), { status: status, headers: { 'Content-Type': 'application/json' } }));
+        };
+        window.fetch = function (input, init) {
+          var url = new URL(typeof input === 'string' ? input : input.url || String(input), location.href);
+          var isData = url.origin === location.origin && /^\/(api|auth|research\/api|course\/api|adminportal\/api)\//.test(url.pathname);
+          if (!isData) return real.apply(window, arguments);
+          var method = ((init && init.method) || 'GET').toUpperCase();
+          if (method !== 'GET') return reply(403, { detail: 'This is a view-only preview. Signing in and sending forms are switched off.' });
+          if (url.pathname.indexOf('/auth/') === 0) return reply(url.pathname === '/auth/me/' ? 401 : 404, { detail: 'Not available in this preview.' });
+          var name = (url.pathname + url.search).replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
+          return real(base + '/site-data/' + name + '.json').then(function (r) {
+            return r.ok ? r : reply(404, { detail: 'Not found.' });
+          });
+        };
+      })();
+    </script>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/qrarg/favicon-round.png" />
+    <link rel="apple-touch-icon" href="/qrarg/favicon-round-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QRARG - Quantum Robotics & Automation Research Group</title>
+    <meta
+      name="description"
+      content="Leading research organization in quantum robotics, artificial intelligence, and automation technologies"
+    />
+    <script>
+      // Home page only: ask for the hero slides while the app's JavaScript is still loading,
+      // and start downloading the first slide's photo as soon as its address is known.
+      // HeroSlider.jsx picks up this request instead of making its own.
+      if (location.pathname === '/qrarg/') {
+        window.__QRARG_SLIDES__ = fetch('/api/sliders/active/')
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .catch(function () { return null; });
+        window.__QRARG_SLIDES__.then(function (data) {
+          if (!Array.isArray(data) || !data.length) return;
+          var first = data.slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0) || a.id - b.id; })[0];
+          var url = first && first.image_url;
+          if (!url || url.indexOf('/media/') === -1) return; // front-end files get a lighter copy in the app
+          var link = document.createElement('link');
+          link.rel = 'preload';
+          link.as = 'image';
+          link.href = url;
+          link.setAttribute('fetchpriority', 'high');
+          document.head.appendChild(link);
+        });
+      }
+    </script>
+    <script type="module" crossorigin src="/qrarg/assets/index-CbnWSqfB.js"></script>
+    <link rel="modulepreload" crossorigin href="/qrarg/assets/vendor-C0V94Wrb.js">
+    <link rel="modulepreload" crossorigin href="/qrarg/assets/router-B7umTccy.js">
+    <link rel="modulepreload" crossorigin href="/qrarg/assets/icons-ghbwEkvF.js">
+    <link rel="stylesheet" crossorigin href="/qrarg/assets/index-CdYv4EoG.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
