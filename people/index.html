@@ -4,24 +4,30 @@
     <meta name="robots" content="noindex" />
     <script>
       (function () {
-        var base = "/qrarg", real = window.fetch;
-        var reply = function (status, body) {
-          return Promise.resolve(new Response(JSON.stringify(body), { status: status, headers: { 'Content-Type': 'application/json' } }));
-        };
+        var base = "/qrarg", real = window.fetch.bind(window), ready;
+        // Everything the preview remembers belongs to this tab and goes when it is closed.
+        try { Object.defineProperty(window, 'localStorage', { configurable: true, value: window.sessionStorage }); } catch (e) { /* keeps working */ }
+        // A newer preview starts from its own content.
+        if (sessionStorage.getItem('qrarg-preview-version') !== 'mxtajvpc') {
+          sessionStorage.clear();
+          sessionStorage.setItem('qrarg-preview-version', 'mxtajvpc');
+        }
+        var backend = new Promise(function (resolve) { ready = resolve; });
+        window.__QRARG_PREVIEW_SETUP__ = { base: base, fetch: real };
+        window.__QRARG_PREVIEW_READY__ = ready;
         window.fetch = function (input, init) {
           var url = new URL(typeof input === 'string' ? input : input.url || String(input), location.href);
           var isData = url.origin === location.origin && /^\/(api|auth|research\/api|course\/api|adminportal\/api)\//.test(url.pathname);
-          if (!isData) return real.apply(window, arguments);
-          var method = ((init && init.method) || 'GET').toUpperCase();
-          if (method !== 'GET') return reply(403, { detail: 'This is a view-only preview. Signing in and sending forms are switched off.' });
-          if (url.pathname.indexOf('/auth/') === 0) return reply(url.pathname === '/auth/me/' ? 401 : 404, { detail: 'Not available in this preview.' });
-          var name = (url.pathname + url.search).replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
-          return real(base + '/site-data/' + name + '.json').then(function (r) {
-            return r.ok ? r : reply(404, { detail: 'Not found.' });
-          });
+          if (!isData) return real(input, init);
+          if (url.pathname === '/api/contact-messages/' && init && init.method === 'POST') {
+            // Nobody would receive it, so do not say it was sent.
+            return Promise.resolve(new Response('{"detail":"Messages are not sent from this preview."}', { status: 403, headers: { 'Content-Type': 'application/json' } }));
+          }
+          return backend.then(function (handle) { return handle(url, init); });
         };
       })();
     </script>
+    <script type="module" src="/qrarg/site-data/preview.js?v=mxtajvpc"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Peoples · QRARG</title>
