@@ -8,9 +8,9 @@
         // Everything the preview remembers belongs to this tab and goes when it is closed.
         try { Object.defineProperty(window, 'localStorage', { configurable: true, value: window.sessionStorage }); } catch (e) { /* keeps working */ }
         // A newer preview starts from its own content.
-        if (sessionStorage.getItem('qrarg-preview-version') !== 'mxvsjr7p') {
+        if (sessionStorage.getItem('qrarg-preview-version') !== 'mxvt1h10') {
           sessionStorage.clear();
-          sessionStorage.setItem('qrarg-preview-version', 'mxvsjr7p');
+          sessionStorage.setItem('qrarg-preview-version', 'mxvt1h10');
         }
         var backend = new Promise(function (resolve) { ready = resolve; });
         window.__QRARG_PREVIEW_SETUP__ = { base: base, fetch: real };
@@ -27,7 +27,7 @@
         };
       })();
     </script>
-    <script type="module" src="/qrarg/site-data/preview.js?v=mxvsjr7p"></script>
+    <script type="module" src="/qrarg/site-data/preview.js?v=mxvt1h10"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Peoples · QRARG</title>
