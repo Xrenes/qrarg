@@ -8,9 +8,9 @@
         // Everything the preview remembers belongs to this tab and goes when it is closed.
         try { Object.defineProperty(window, 'localStorage', { configurable: true, value: window.sessionStorage }); } catch (e) { /* keeps working */ }
         // A newer preview starts from its own content.
-        if (sessionStorage.getItem('qrarg-preview-version') !== 'mxvt1h10') {
+        if (sessionStorage.getItem('qrarg-preview-version') !== 'mxwmxknx') {
           sessionStorage.clear();
-          sessionStorage.setItem('qrarg-preview-version', 'mxvt1h10');
+          sessionStorage.setItem('qrarg-preview-version', 'mxwmxknx');
         }
         var backend = new Promise(function (resolve) { ready = resolve; });
         window.__QRARG_PREVIEW_SETUP__ = { base: base, fetch: real };
@@ -27,7 +27,7 @@
         };
       })();
     </script>
-    <script type="module" src="/qrarg/site-data/preview.js?v=mxvt1h10"></script>
+    <script type="module" src="/qrarg/site-data/preview.js?v=mxwmxknx"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
@@ -371,12 +371,6 @@ function render() {
   lastHash = location.hash;
 }
 window.addEventListener('hashchange', render);
-// Local demo only: the mock server answers /auth/demo/ (the real backend does not), which shows
-// "Sign in as admin (demo)" beside Log in.
-var DEMO_ADMIN = false;
-fetch('/auth/demo/', { credentials: 'include' }).then((r) => (r.ok ? r.json() : null)).then((d) => {
-  if (d?.admin_demo) { DEMO_ADMIN = true; if (document.getElementById('app')?.childElementCount) render(); }
-}).catch(() => {});
 
 /* ---- Dropdowns, modal, toast ---- */
 function toggleDropdown(button) {
@@ -1188,7 +1182,7 @@ function headerHtml(route) {
       <a href="/qrarg/" title="Back to the QRARG website" class="shrink-0 flex items-center gap-2 text-sm font-semibold text-gray-700 rounded-lg px-2 sm:px-3 py-2 hover:bg-gray-100 hover:text-red-700"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span class="hidden sm:inline">Home</span></a>
       <a href="#/my" data-nav="my learn grades notes accomplishments certificate" class="shrink-0 hidden lg:flex items-center gap-2 text-sm font-semibold text-gray-700 rounded-lg px-3 py-2 hover:bg-gray-100 hover:text-red-700">${icon('grid', 'w-4 h-4')}Dashboard</a>
       ${isStaff() ? `<a href="#/admin" data-nav="admin" class="shrink-0 hidden xl:flex items-center gap-2 text-sm font-semibold text-gray-700 rounded-lg px-3 py-2 hover:bg-gray-100 hover:text-red-700">${icon('shieldCheck', 'w-4 h-4')}Admin</a>` : ''}
-      ${state.user ? accountMenu() : `<button onclick="openSignIn('login')" class="shrink-0 text-sm font-semibold px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-gradient-to-b from-red-500 to-red-700 text-white shadow-md shadow-red-600/25 hover:shadow-lg hover:shadow-red-600/30 hover:from-red-600 hover:to-red-800">Log in</button>${DEMO_ADMIN ? `<a href="/qrarg/login?demo=admin&next=${encodeURIComponent('/qrarg/courses#/admin')}" title="Sign in as the demo admin to try editing" class="shrink-0 text-xs font-semibold text-red-700 border border-red-200 rounded-full px-3 py-1.5 hover:bg-red-50 whitespace-nowrap">Sign in as admin (demo)</a>` : ''}`}
+      ${state.user ? accountMenu() : `<button onclick="openSignIn('login')" class="shrink-0 text-sm font-semibold px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-gradient-to-b from-red-500 to-red-700 text-white shadow-md shadow-red-600/25 hover:shadow-lg hover:shadow-red-600/30 hover:from-red-600 hover:to-red-800">Log in</button>`}
     </div>
   </header>`;
 }

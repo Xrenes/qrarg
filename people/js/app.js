@@ -21,7 +21,7 @@ async function route() {
     else if ((m = path.match(/^\/edit(?:\/([^/]+))?$/))) await renderEditor(app, m[1] ? decodeURIComponent(m[1]) : null, params.get('s'));
     else if ((m = path.match(/^\/preview(?:\/([^/]+))?$/))) await renderPreview(app, m[1] ? decodeURIComponent(m[1]) : null, params.get('s'));
     else if (path === '/review') await renderReview(app);
-    else await renderDirectory(app);
+    else await renderDirectory(app, params.get('type'));
   } catch (e) {
     app.innerHTML = `<div class="wrap"><p class="empty">Something went wrong: ${esc(e.message)}</p></div>`;
   }
@@ -32,11 +32,7 @@ async function drawAccount() {
   const box = document.getElementById('acct');
   if (!session.user) {
     box.innerHTML = `<a class="btn btn-red btn-sm" href="${esc(signInUrl(location.hash || '#/'))}">${icon('user')}Sign in</a>`;
-    // Local demo only: the mock server answers /auth/demo/, the real backend does not.
-    fetch('/auth/demo/', { credentials: 'include' }).then((r) => (r.ok ? r.json() : null)).then((d) => {
-      if (!d?.admin_demo || session.user) return;
-      box.insertAdjacentHTML('beforeend', `<a class="demo-admin-link" href="${esc(signInUrl(location.hash || '#/').replace('/qrarg/login?', '/qrarg/login?demo=admin&'))}" title="Sign in as the demo admin to try editing">Sign in as admin (demo)</a>`);
-    }).catch(() => {});
+    // The demo admin button lives only on the sign-in page (src/pages/LoginPage.jsx).
     return;
   }
   const u = session.user;

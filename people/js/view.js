@@ -26,7 +26,8 @@ async function loadPeople() {
   return people;
 }
 
-export async function renderDirectory(app) {
+export async function renderDirectory(app, type) {
+  if (type && TYPES[type]) dir.type = type; // #/?type=academic, from the main menu
   document.title = 'Peoples · QRARG';
   app.innerHTML = `<div class="wrap"><div class="hero"><h1>QRARG <b>Peoples</b></h1><p>Academics, researchers and industry experts of the Quantum Robotics &amp; Automation Research Group.</p></div>
     <div class="skeleton" style="height:120px"></div><div class="grid">${'<div class="skeleton" style="height:320px"></div>'.repeat(6)}</div></div>`;
