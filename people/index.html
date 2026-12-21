@@ -8,9 +8,9 @@
         // Everything the preview remembers belongs to this tab and goes when it is closed.
         try { Object.defineProperty(window, 'localStorage', { configurable: true, value: window.sessionStorage }); } catch (e) { /* keeps working */ }
         // A newer preview starts from its own content.
-        if (sessionStorage.getItem('qrarg-preview-version') !== 'mxwmxknx') {
+        if (sessionStorage.getItem('qrarg-preview-version') !== 'mxwxf326') {
           sessionStorage.clear();
-          sessionStorage.setItem('qrarg-preview-version', 'mxwmxknx');
+          sessionStorage.setItem('qrarg-preview-version', 'mxwxf326');
         }
         var backend = new Promise(function (resolve) { ready = resolve; });
         window.__QRARG_PREVIEW_SETUP__ = { base: base, fetch: real };
@@ -27,7 +27,7 @@
         };
       })();
     </script>
-    <script type="module" src="/qrarg/site-data/preview.js?v=mxwmxknx"></script>
+    <script type="module" src="/qrarg/site-data/preview.js?v=mxwxf326"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Peoples · QRARG</title>
@@ -39,32 +39,31 @@
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="/qrarg/" title="QRARG home"><img src="/qrarg/quantum_robotics_automation_research_group_logo.jpg" alt="QRARG"><span>Quantum Robotics &amp;<br>Automation Research Group</span></a>
+    <a class="brand" href="/qrarg/" data-home title="QRARG home"><img src="/qrarg/quantum_robotics_automation_research_group_logo.jpg" alt="QRARG"><span>Quantum Robotics &amp;<br>Automation Research Group</span></a>
     <!-- Same two-row menu as the main site (src/lib/siteMenu.js): change both together. -->
     <nav class="main" aria-label="Main">
       <div class="row1">
-        <a href="/qrarg/" data-home>Home</a>
         <a href="/qrarg/#about">About</a>
-        <a href="/qrarg/#team" data-page="/qrarg/people#/" class="on" aria-current="page">Peoples</a>
+        <a href="/qrarg/#research">Research Area</a>
+        <a href="/qrarg/#projects" data-page="/qrarg/projects">Projects</a>
+        <a href="/qrarg/#publications" data-page="/qrarg/publications">Publications</a>
         <a href="/qrarg/#awards" data-page="/qrarg/awards">Awards</a>
+        <a href="/qrarg/#team" data-page="/qrarg/people#/" class="on" aria-current="page">Experts</a>
         <div class="acct keep" id="acct"></div>
       </div>
       <div class="row2">
-        <a href="/qrarg/#research">Research Area</a>
-        <a href="/qrarg/#publications" data-page="/qrarg/publications">Publications</a>
-        <a href="/qrarg/products">Products</a>
-        <a href="/qrarg/#projects" data-page="/qrarg/projects">Projects</a>
-        <a href="/qrarg/courses">Courses</a>
+        <a href="/qrarg/products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg>Products</a>
+        <a href="/qrarg/courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10l10-5 10 5-10 5Z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 10v6"/></svg>Courses</a>
       </div>
     </nav>
   </div>
 </header>
 <script>
   // Same rule as the main site's menu (src/lib/siteMenu.js): this is a full page, so from here the
-  // menu goes straight to full pages until Home is clicked.
+  // menu goes straight to full pages until the logo is clicked.
   sessionStorage.setItem('qrarg-explore', '1');
   document.querySelectorAll('nav.main [data-page]').forEach((a) => { a.href = a.dataset.page; });
-  document.querySelector('nav.main [data-home]').addEventListener('click', () => sessionStorage.removeItem('qrarg-explore'));
+  document.querySelector('header [data-home]').addEventListener('click', () => sessionStorage.removeItem('qrarg-explore'));
 </script>
 
 <main id="app"></main>
