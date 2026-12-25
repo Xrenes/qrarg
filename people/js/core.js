@@ -1,6 +1,6 @@
 /* Shared helpers for QRARG People: icons, data access, sign-in, dates and profile maths. */
 
-export const API = '/qrarg/research/api';
+export const API = '/research/api';
 
 /* ------------------------------------------------------------------ icons (inline SVG, no emoji) */
 export const I = {
