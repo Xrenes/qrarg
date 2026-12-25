@@ -1,6 +1,6 @@
 /* Shared helpers for QRARG People: icons, data access, sign-in, dates and profile maths. */
 
-export const API = '/research/api';
+export const API = '/qrarg/research/api';
 
 /* ------------------------------------------------------------------ icons (inline SVG, no emoji) */
 export const I = {
@@ -84,6 +84,7 @@ function errorText(data, status) {
   const lines = Object.entries(data || {}).map(([k, v]) => `${k.replace(/[_.]/g, ' ')}: ${[].concat(v).join(' ')}`);
   return lines.join('\n') || `Something went wrong (${status}).`;
 }
+const REQUEST_TIMEOUT_MS = 15000;
 /** JSON request to this site. path: "/auth/me/" or "me/" (relative to /research/api/). */
 export async function api(path, { method = 'GET', body, form } = {}) {
   const headers = { Accept: 'application/json' };
@@ -98,7 +99,17 @@ export async function api(path, { method = 'GET', body, form } = {}) {
     payload = JSON.stringify(body);
   }
   const url = path.startsWith('/') ? path : `${API}/${path}`;
-  const r = await fetch(url, { method, headers, body: payload, credentials: 'same-origin' });
+  // A server that never answers ends in an error (with Try again) instead of an endless loader.
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS) : null;
+  let r;
+  try {
+    r = await fetch(url, { method, headers, body: payload, credentials: 'same-origin', ...(controller ? { signal: controller.signal } : {}) });
+  } catch (e) {
+    throw e?.name === 'AbortError' ? new Error('The server took too long to answer.') : e;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
   if (r.status === 204) return null;
   const data = await r.json().catch(() => ({}));
   if (!r.ok) {
@@ -151,17 +162,17 @@ export async function signOut() {
   clearCache();
   Object.assign(session, { user: null, profile: undefined });
 }
-/** Where the signed-in user stands with membership: 'approved', 'pending', 'rejected' or null. */
-export async function membership() {
-  if (!session.user) return null;
-  try {
-    const a = await api('/api/members/apply/');
-    return (a.application || a).status || null;
-  } catch {
-    return null;
-  }
-}
-export const signInUrl = (hash = '#/edit') => `/qrarg/login?next=${encodeURIComponent(`/qrarg/people/${hash}`)}`;
+export const signInUrl = (hash = '#/') => `/qrarg/login?next=${encodeURIComponent(`/qrarg/people/${hash}`)}`;
+
+/* ------------------------------------------------------------------ loading and errors */
+/** The QRARG loading mark (the logo in a glowing red ring), the same as on the main site. */
+export const loaderHtml = (label = 'Loading') => `<div class="qr-loader" role="status" aria-live="polite">
+  <span class="qr-loader__mark" aria-hidden="true"><span class="qr-loader__logo"><img src="../quantum_robotics_automation_research_group_logo.jpg" alt=""></span>
+  <svg class="qr-loader__ring" viewBox="0 0 100 100" focusable="false"><circle class="qr-loader__track" cx="50" cy="50" r="46"/><circle class="qr-loader__arc" cx="50" cy="50" r="46" pathLength="100"/></svg></span>
+  <span class="qr-loader__label">${esc(label)}…<span class="qr-loader__slow">This is taking longer than usual. Hang on a moment.</span></span></div>`;
+/** A load that failed: what happened, and a button that tries again. */
+export const loadErrorHtml = (what, e) => `<div class="load-error" role="alert"><b>${esc(what)} could not be loaded.</b><span>${esc(e?.message || 'The server did not answer.')}</span>
+  <button type="button" class="btn btn-red btn-sm" onclick="location.reload()">Try again</button></div>`;
 
 /* ------------------------------------------------------------------ toasts and dialogs */
 export function toast(message, { tone = 'ok', undo, ms = 4200 } = {}) {
@@ -279,7 +290,7 @@ export function typeOf(p) {
   if (TYPES[p.profile_type]) return p.profile_type;
   const d = `${p.designation || ''} ${p.professional_title || ''}`;
   if (p.role === 'industry_researcher') return 'industry';
-  if (/research assistant|\bra\b|ph\.?d|post-?doc|researcher|scientist/i.test(d) && !/professor|lecturer/i.test(d)) return 'researcher';
+  if (/qrarg/research assistant|\bra\b|ph\.?d|post-?doc|researcher|scientist/i.test(d) && !/professor|lecturer/i.test(d)) return 'researcher';
   if (p.is_lead_researcher || /professor|lecturer|faculty/i.test(d) || (p.experience || []).some((e) => /professor|lecturer/i.test(e.position || ''))) return 'academic';
   return 'researcher';
 }
@@ -351,7 +362,7 @@ export function sectorOf(e) {
   if (e.sector) return e.sector;
   const t = `${e.position || ''}`;
   if (/professor|lecturer|faculty|teach|instructor|tutor/i.test(t)) return 'academic';
-  if (/research|post-?doc|scientist|fellow/i.test(t)) return 'research';
+  if (/qrarg/research|post-?doc|scientist|fellow/i.test(t)) return 'research';
   return 'industry';
 }
 export const isAcademic = (e) => ['academic', 'research'].includes(sectorOf(e));
@@ -439,78 +450,3 @@ export function authorship(pubs, p) {
   }
   return { single, first, co };
 }
-
-/* ------------------------------------------------------------------ sample profile (made up; shows every section) */
-export const SAMPLE = {
-  sample: true, id: 'sample', slug: 'sample-profile', role: 'advising_researcher', profile_type: 'academic',
-  title: 'Dr', first_name: 'Sample', last_name: 'Researcher', display_name: 'Dr Sample Researcher', full_name: 'Sample Researcher',
-  designation: 'Associate Professor, EEE', professional_title: 'Associate Professor, Department of EEE, Example University, Dhaka',
-  department: 'Department of Electrical & Electronic Engineering (EEE)', institution: 'Example University', university: 'Example University, Dhaka, Bangladesh',
-  location: 'Dhaka, Bangladesh', email: 'sample.researcher@example.com', phone: '', nationality: 'Bangladeshi', status: 'current', created_at: '2023-03-01',
-  expertise: 'Robotics, control and AI', image_url: '',
-  bio: 'This is a sample profile. Dr Sample Researcher is an Associate Professor with more than 10 years of academic experience, including 1 year and 6 months as a part-time visiting researcher in Malaysia, and 3 years in industry as an automation engineer.\n\nTheir work connects quantum-inspired control with practical robotics, and they supervise BSc and MSc students on projects that are later used in factories and clinics.',
-  research_interests: ['Quantum Robotics', 'Control Systems', 'Machine Learning', 'Industrial Automation', 'Human-Robot Interaction'],
-  cv_url: '', linkedin_url: 'https://www.linkedin.com/', google_scholar_url: 'https://scholar.google.com/', orcid_id: '0000-0000-0000-0000',
-  education: [
-    { id: 'e1', degree: 'phd', field_of_study: 'Mechatronics Engineering', institution: 'Example Technical University, Malaysia', location: 'Malaysia', start_year: 2014, end_year: 2017, year: '2014 – 2017', dissertation_title: 'Adaptive Control of a Lower-Limb Rehabilitation Robot', supervisor_name: 'Prof Example Supervisor' },
-    { id: 'e2', degree: 'masters', field_of_study: 'Electrical Engineering', institution: 'Example University, Bangladesh', location: 'Bangladesh', start_year: 2011, end_year: 2012, year: '2011 – 2012', cgpa: '3.85 / 4.00' },
-    { id: 'e3', degree: 'bachelors', field_of_study: 'Electrical & Electronic Engineering', institution: 'Example University, Bangladesh', location: 'Bangladesh', start_year: 2006, end_year: 2010, year: '2006 – 2010', cgpa: '3.72 / 4.00' },
-  ],
-  experience: [
-    { id: 'x1', position: 'Associate Professor', institution: 'Example University', country: 'Bangladesh', start: '2021-01', is_current: true, employment_type: 'Full-time', sector: 'academic', details: 'Teaches control systems and robotics; leads the robotics lab.' },
-    { id: 'x2', position: 'Visiting Researcher', institution: 'Example Technical University', country: 'Malaysia', start: '2019-07', end: '2020-12', employment_type: 'Part-time', sector: 'research', details: 'Collaborative research on rehabilitation robots, remote and on site.' },
-    { id: 'x3', position: 'Assistant Professor', institution: 'Example University', country: 'Bangladesh', start: '2017-01', end: '2020-12', employment_type: 'Full-time', sector: 'academic', details: 'Taught undergraduate and postgraduate courses.' },
-    { id: 'x4', position: 'Lecturer', institution: 'Example College', country: 'Bangladesh', start: '2013-03', end: '2016-12', employment_type: 'Full-time', sector: 'academic' },
-    { id: 'x5', position: 'Automation Engineer', institution: 'Example Industries Ltd.', country: 'Bangladesh', start: '2010-02', end: '2013-01', employment_type: 'Full-time', sector: 'industry', details: 'Designed PLC-based control for textile machines.' },
-  ],
-  teaching: {
-    faculty: 'Faculty of Engineering', since_year: 2013,
-    subjects: [
-      { id: 's1', title: 'Control Systems', code: 'EEE 401', level: 'Undergraduate', institution: 'Example University', times: 12 },
-      { id: 's2', title: 'Robotics & Automation', code: 'EEE 455', level: 'Undergraduate', institution: 'Example University', times: 8 },
-      { id: 's3', title: 'Digital Signal Processing', code: 'EEE 311', level: 'Undergraduate', institution: 'Example College', times: 6 },
-      { id: 's4', title: 'Machine Learning for Engineers', code: 'EEE 6105', level: 'Postgraduate', institution: 'Example University', times: 4 },
-    ],
-    supervision: [
-      { id: 'v1', level: 'BSc / undergraduate', completed: 24, ongoing: 3 },
-      { id: 'v2', level: 'MSc / masters', completed: 6, ongoing: 2 },
-      { id: 'v3', level: 'PhD (co-supervisor)', completed: 0, ongoing: 1 },
-    ],
-    skills: ['Project-based learning', 'Outcome-based education (OBE)', 'Blended teaching', 'Curriculum design'],
-    note: 'Supervised 24 BSc thesis groups over 8 semesters and 6 MSc theses; co-supervises 1 PhD student.',
-  },
-  industry_applications: [
-    { id: 'a1', title: 'Smart conveyor fault detection', organization: 'Example Industries Ltd.', role: 'Technical lead', year: '2022', description: 'Vision system now used on 3 production lines; cut downtime by about 20%.' },
-    { id: 'a2', title: 'Low-cost knee rehabilitation device', organization: 'Example Hospital', role: 'Principal investigator', year: '2023', description: 'Prototype tested with 15 patients in a pilot study.' },
-  ],
-  industry_domains: ['Manufacturing', 'Textile', 'Healthcare'],
-  skills: ['Programming: Python, C/C++, MATLAB', 'Robotics: ROS 2, Gazebo, MoveIt', 'Machine learning: PyTorch, scikit-learn', 'Hardware: PLC, Arduino, ESP32, PCB design'],
-  languages: ['Bengali (Native)', 'English (Fluent)', 'Malay (Basic)'],
-  certifications: ['IEEE Senior Member', 'Institution of Engineers Bangladesh (IEB), Member'],
-  trainings: [
-    { id: 't1', title: 'Deep Learning for Robotics', provider: 'Example Robotics Academy', type: 'Short course', year: '2023', duration: '6 weeks' },
-    { id: 't2', title: 'Quantum Computing Basics', provider: 'Example Institute', type: 'Workshop', year: '2022', duration: '3 days' },
-    { id: 't3', title: 'Outcome-Based Education', provider: 'Example University', type: 'Training', year: '2021', duration: '5 days' },
-  ],
-  achievements: [
-    { id: 'h1', title: 'Best Paper Award', organization: 'Example International Conference on Robotics', year: '2024', level: 'International', description: 'For work on quantum-inspired path planning.' },
-    { id: 'h2', title: 'Research Grant', organization: 'Example Research Council', year: '2022', level: 'National', description: 'Funding for a 2-year rehabilitation robotics project.' },
-  ],
-  custom_sections: [
-    { id: 'c1', title: 'Talks & keynotes', items: [{ id: 'c1a', title: 'Robots that help people walk again', subtitle: 'Keynote, Example Robotics Summit', date: '2024', description: 'A talk on affordable rehabilitation robots.' }] },
-    { id: 'c2', title: 'Editorial & reviewer roles', items: [{ id: 'c2a', title: 'Reviewer, Example Journal of Robotics', date: '2020 – present' }] },
-  ],
-  extra: {
-    pubs: [
-      { id: 'p1', title: 'Quantum-Inspired Path Planning for Mobile Robots', type: 'journal-article', journal: 'Example Journal of Robotics', year: 2024, volume: '12', issue: '3', pages: '101-118', citations: 14, quartile: 'Q1', impact_factor: 4.2, is_peer_reviewed: true, is_open_access: true, author_names: ['Sample Researcher', 'A Student', 'B Colleague'], doi: '10.0000/example.1' },
-      { id: 'p2', title: 'A Note on Fuzzy Control for Low-Cost Rehabilitation Devices', type: 'journal-article', journal: 'Example Engineering Letters', year: 2023, citations: 6, quartile: 'Q2', is_peer_reviewed: true, author_names: ['Sample Researcher'] },
-      { id: 'p3', title: 'Vision-Based Fault Detection on Conveyor Belts', type: 'conference-paper', journal: 'Proc. Example Conference on Automation', year: 2023, citations: 9, is_peer_reviewed: true, author_names: ['C Engineer', 'S Researcher'] },
-      { id: 'p4', title: 'Reinforcement Learning for Bipedal Balance', type: 'conference-paper', journal: 'Proc. Example Robotics Symposium', year: 2022, citations: 11, author_names: ['Sample Researcher', 'D Student'] },
-      { id: 'p5', title: 'Robotics in Healthcare: A Chapter', type: 'book-chapter', publisher: 'Example Publisher', year: 2021, citations: 3, author_names: ['Sample Researcher', 'E Coauthor'] },
-      { id: 'p6', title: 'Adaptive Impedance Control of a Knee Exoskeleton', type: 'journal-article', journal: 'Example Journal of Robotics', year: 2019, citations: 22, quartile: 'Q1', impact_factor: 4.2, is_peer_reviewed: true, author_names: ['S Researcher', 'F Supervisor'] },
-    ],
-    awards: [],
-    projects: [{ title: 'Rehabilitation Robotics for Rural Clinics', description: 'A 2-year funded project building a low-cost knee rehabilitation robot.', status: 'ongoing', funding_agency: 'Example Research Council' }],
-    supervised: [],
-  },
-};

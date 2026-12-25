@@ -1,8 +1,8 @@
 /* QRARG People: the directory and the public profile page. */
 import {
-  api, authorship, barClass, clearCache, countryOf, degreeLabel, employmentType, esc, experienceTotals, fmtMonths, fmtYm, get, hIndex,
-  icon, isAcademic, isMe, list, membership, MONTHS, monthsOf, myProfile, parseLanguage, photo, PUB_TYPES, rangeOf, ROLE_LABEL, roleOf, safeUrl,
-  SAMPLE, sectorOf, SECTORS, session, signInUrl, splitSkills, subOf, toast, typeKey, typeOf, TYPES,
+  api, authorship, barClass, countryOf, degreeLabel, employmentType, esc, experienceTotals, fmtMonths, fmtYm, get, hIndex,
+  icon, isAcademic, isMe, list, loadErrorHtml, loaderHtml, MONTHS, monthsOf, myProfile, parseLanguage, photo, PUB_TYPES, rangeOf, ROLE_LABEL, roleOf, safeUrl,
+  sectorOf, SECTORS, session, splitSkills, subOf, toast, typeKey, typeOf, TYPES,
 } from './core.js';
 
 const yrs = (m) => (!m ? '' : m < 12 ? `${m} mo` : `${(Math.round((m / 12) * 10) / 10).toString()} yrs`);
@@ -17,7 +17,6 @@ const details = new Map(); // slug -> full profile, filled in the background for
 async function loadPeople() {
   const d = await get('team-dashboard/');
   const people = (d.all_members || []).map((p) => ({ ...p }));
-  people.push({ ...SAMPLE });
   for (const p of people) {
     p.type = typeOf(p);
     p.roleKey = roleOf(p);
@@ -30,16 +29,14 @@ export async function renderDirectory(app, type) {
   if (type && TYPES[type]) dir.type = type; // #/?type=academic, from the main menu
   document.title = 'Peoples · QRARG';
   app.innerHTML = `<div class="wrap"><div class="hero"><h1>QRARG <b>Peoples</b></h1><p>Academics, researchers and industry experts of the Quantum Robotics &amp; Automation Research Group.</p></div>
-    <div class="skeleton" style="height:120px"></div><div class="grid">${'<div class="skeleton" style="height:320px"></div>'.repeat(6)}</div></div>`;
+    <div class="loading-block">${loaderHtml('Loading the people of QRARG')}</div></div>`;
   let people;
   try {
     people = await loadPeople();
   } catch (e) {
-    app.innerHTML = `<div class="wrap"><p class="empty">Could not load people (${esc(e.message)}). Is the site running?</p></div>`;
+    app.innerHTML = `<div class="wrap"><div class="hero"><h1>QRARG <b>Peoples</b></h1></div>${loadErrorHtml('The people of QRARG', e)}</div>`;
     return;
   }
-  const mine = session.user ? await myProfile() : null;
-  const standing = session.user && !mine && !session.user.is_superuser ? await membership() : null;
   const real = people.filter((p) => !p.sample);
   const areas = [...new Set(real.flatMap((p) => p.research_interests || []))].sort((a, b) => a.localeCompare(b));
   const count = (id) => (id === 'all' ? people.length : people.filter((p) => p.type === id).length);
@@ -54,7 +51,7 @@ export async function renderDirectory(app, type) {
         <span class="stat-pill"><b>${real.filter((p) => p.type === 'industry').length}</b> industry experts</span>
         <span class="stat-pill"><b>${areas.length}</b> research areas</span>
       </div></div>
-    ${mineBar(mine, standing)}
+    
     <div class="toolbar">
       <div class="tabs" role="tablist" aria-label="Profile type">${[['all', 'Everyone', 'users'], ...Object.entries(TYPES).map(([id, t]) => [id, t.plural, t.icon])]
         .filter(([id]) => id === 'all' || count(id))
@@ -116,27 +113,6 @@ export async function renderDirectory(app, type) {
   }
 }
 
-function mineBar(mine, standing) {
-  if (!session.user) {
-    return `<div class="mine-bar"><div class="txt"><b>Are you a QRARG member?</b> Sign in to create your profile, or to keep it up to date.</div><a class="btn btn-red btn-sm" href="${esc(signInUrl('#/edit'))}">${icon('user')}Sign in</a></div>`;
-  }
-  if (!mine && !session.user.is_superuser && standing !== 'approved') {
-    return standing === 'pending'
-      ? `<div class="mine-bar"><div class="txt"><b>Your membership is being reviewed.</b> You can set up your profile here once it is approved.</div><a class="btn btn-line btn-sm" href="/qrarg/join">See the status</a></div>`
-      : `<div class="mine-bar"><div class="txt"><b>Want a profile here?</b> Profiles are for QRARG members. Choose a plan and apply first.</div><a class="btn btn-red btn-sm" href="/qrarg/join">Become a member</a></div>`;
-  }
-  if (!mine) {
-    return `<div class="mine-bar"><div class="txt"><b>You don't have a profile yet.</b> Create one in a few minutes: choose your type (academic, researcher or industry expert), then add your details.</div><a class="btn btn-red btn-sm" href="#/edit">${icon('plus')}Create my profile</a></div>`;
-  }
-  const status = mine.approval_status || 'approved';
-  if (mine.is_unpublished || mine.has_draft) {
-    return `<div class="mine-bar"><div class="txt"><b>${mine.is_unpublished ? 'Your profile is not public yet.' : 'You have changes that are not public yet.'}</b> Preview ${mine.is_unpublished ? 'it' : 'them'}, then publish when you are happy.</div>
-    <a class="btn btn-line btn-sm" href="#/edit">${icon('edit')}Keep editing</a><a class="btn btn-red btn-sm" href="#/preview">${icon('eye')}Preview</a></div>`;
-  }
-  const label = status === 'pending' ? 'is waiting for a QRARG admin to approve it' : status === 'rejected' ? 'was taken down by a QRARG admin' : 'is live';
-  return `<div class="mine-bar"><div class="txt"><b>Your profile ${label}.</b> Keep it up to date so it shows your latest work.</div>
-    <a class="btn btn-line btn-sm" href="#/p/${encodeURIComponent(mine.slug)}">${icon('eye')}View</a><a class="btn btn-red btn-sm" href="#/edit">${icon('edit')}Edit my profile</a></div>`;
-}
 
 /** Card facts depend on the profile type (meeting: each category shows its relevant qualifications). */
 function cardFacts(p) {
@@ -212,66 +188,14 @@ const CV_ORDER = {
   member: ['profile', 'experience', 'education', 'skills', 'achievements', 'training', 'memberships', 'publications', 'projects', 'teaching', 'industry', 'custom'],
 };
 
-/** The draft exactly as visitors will see it once published, with a bar to publish or go back. */
-export async function renderPreview(app, as = null, section = null) {
-  if (!session.user) {
-    location.replace(signInUrl(`#/preview${as ? `/${encodeURIComponent(as)}` : ''}`));
-    return;
-  }
-  const q = as ? `?as=${encodeURIComponent(as)}` : '';
-  const edit = `#/edit${as ? `/${encodeURIComponent(as)}` : ''}${section ? `?s=${encodeURIComponent(section)}` : ''}`;
-  let own;
-  try {
-    own = await api(`me/${q}`);
-  } catch {
-    location.replace(edit); // no profile yet (or no access): the editor explains what to do
-    return;
-  }
-  await renderProfile(app, own.slug, { as, edit, q });
-  const blocked = { pending: 'This profile is waiting for a QRARG admin.', rejected: 'A QRARG admin took this profile down.' }[own.approval_status];
-  const draft = own.is_unpublished || own.has_draft;
-  const bar = document.createElement('div');
-  bar.className = 'preview-bar';
-  bar.setAttribute('role', 'region');
-  bar.setAttribute('aria-label', 'Preview');
-  bar.innerHTML = `<div class="wrap"><div class="txt">${icon('eye')}<div><b>Preview</b><span>${blocked ? esc(blocked) : draft ? 'This is how visitors will see it. It is not public yet.' : 'This is what visitors see now. Everything is published.'}</span></div></div>
-    <a class="btn btn-line btn-sm" href="${edit}">${icon('edit')}Keep editing</a>${draft && !blocked ? `<button type="button" class="btn btn-red btn-sm" id="pvPublish">${icon('check')}${own.is_unpublished ? 'Publish profile' : 'Publish changes'}</button>` : ''}</div>`;
-  app.prepend(bar);
-  const button = document.getElementById('pvPublish');
-  if (button) {
-    button.onclick = async () => {
-      button.disabled = true;
-      if (await publishProfile(q)) location.hash = `#/p/${encodeURIComponent(own.slug)}`;
-      else button.disabled = false;
-    };
-  }
-}
-/** Makes the draft public. Returns the updated profile, or null after showing what is missing. */
-export async function publishProfile(q = '') {
-  try {
-    const r = await api(`me/publish/${q}`, { method: 'POST' });
-    clearCache();
-    details.clear();
-    if (!q) session.profile = r.profile;
-    document.dispatchEvent(new CustomEvent('people:published', { detail: r.profile }));
-    toast('Published. Everyone can see it now.');
-    return r.profile;
-  } catch (e) {
-    toast(e.message, { tone: 'err' });
-    return null;
-  }
-}
 
 export async function renderProfile(app, slug, draft = null) {
-  app.innerHTML = `<div class="wrap"><a class="back" href="#/">${icon('back')}All Peoples</a><div class="skeleton" style="height:250px"></div><div class="highlights" style="margin-top:14px">${'<div class="skeleton" style="height:76px"></div>'.repeat(4)}</div></div>`;
+  app.innerHTML = `<div class="wrap"><a class="back" href="#/">${icon('back')}All Peoples</a><div class="loading-block">${loaderHtml('Loading the profile')}</div></div>`;
   let p;
   let pubs = [], awards = [], projects = [], supervised = [];
   let preview = false;
   try {
-    if (slug === SAMPLE.slug) {
-      p = { ...SAMPLE };
-      ({ pubs, awards, projects, supervised } = SAMPLE.extra);
-    } else {
+    {
       if (draft) p = await api(`me/?view=public${draft.as ? `&as=${encodeURIComponent(draft.as)}` : ''}`);
       else try {
         p = await get(`people/${encodeURIComponent(slug)}/`);
@@ -280,7 +204,6 @@ export async function renderProfile(app, slug, draft = null) {
         if (e.status !== 404 || !session.user) throw e;
         const mine = await myProfile();
         if (mine?.slug === slug) p = mine;
-        else if (session.user.is_superuser) p = await api(`me/?as=${encodeURIComponent(slug)}`);
         else throw e;
         preview = true;
       }
@@ -296,8 +219,10 @@ export async function renderProfile(app, slug, draft = null) {
       projects = c.status === 'fulfilled' ? list(c.value) : [];
       supervised = d.status === 'fulfilled' ? list(d.value) : [];
     }
-  } catch {
-    app.innerHTML = `<div class="wrap"><a class="back" href="#/">${icon('back')}All Peoples</a><p class="empty">This profile could not be found.</p></div>`;
+  } catch (e) {
+    app.innerHTML = `<div class="wrap"><a class="back" href="#/">${icon('back')}All Peoples</a>${
+      e?.status === 404 ? '<p class="empty">This profile could not be found.</p>' : loadErrorHtml('This profile', e)
+    }</div>`;
     return;
   }
   document.title = `${p.display_name} · QRARG Peoples`;
@@ -305,7 +230,7 @@ export async function renderProfile(app, slug, draft = null) {
   const T = TYPES[type];
   const mine = session.user ? await myProfile() : null;
   const isOwner = !!mine && mine.id === p.id;
-  const canEdit = !draft && !p.sample && (isOwner || !!session.user?.is_superuser);
+  const canEdit = false; // View-only: profiles are not edited on this site.
   const here = draft ? location.hash.split('?')[0] : `#/p/${encodeURIComponent(slug)}`;
   const startView = new URLSearchParams(location.hash.split('?')[1] || '').get('view') === 'cv' ? 'cv' : viewMode;
 

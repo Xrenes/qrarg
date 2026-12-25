@@ -1,0 +1,1 @@
+import{j as n}from"./vendor-C0V94Wrb.js";import{u as e}from"./useCountUp-ClKPmXq2.js";function c({value:r,duration:t=1100}){const s=e(r,{duration:t}),o=Number(r)||0;return n.jsxs(n.Fragment,{children:[n.jsx("span",{"aria-hidden":"true",children:s.toLocaleString()}),n.jsx("span",{className:"sr-only",children:o.toLocaleString()})]})}export{c as C};

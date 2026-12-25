@@ -8,12 +8,12 @@
         // Everything the preview remembers belongs to this tab and goes when it is closed.
         try { Object.defineProperty(window, 'localStorage', { configurable: true, value: window.sessionStorage }); } catch (e) { /* keeps working */ }
         // A newer preview starts from its own content.
-        if (sessionStorage.getItem('qrarg-preview-version') !== 'mxwxf326') {
+        if (sessionStorage.getItem('qrarg-preview-version') !== 'my2yl6rw') {
           sessionStorage.clear();
-          sessionStorage.setItem('qrarg-preview-version', 'mxwxf326');
+          sessionStorage.setItem('qrarg-preview-version', 'my2yl6rw');
         }
         var backend = new Promise(function (resolve) { ready = resolve; });
-        window.__QRARG_PREVIEW_SETUP__ = { base: base, fetch: real };
+        window.__QRARG_PREVIEW_SETUP__ = { base: base, home: "/qrarg/", fetch: real };
         window.__QRARG_PREVIEW_READY__ = ready;
         window.fetch = function (input, init) {
           var url = new URL(typeof input === 'string' ? input : input.url || String(input), location.href);
@@ -27,24 +27,59 @@
         };
       })();
     </script>
-    <script type="module" src="/qrarg/site-data/preview.js?v=mxwxf326"></script>
+    <script type="module" src="/qrarg/site-data/preview.js?v=my2yl6rw"></script>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/qrarg/favicon-round.png" />
     <link rel="apple-touch-icon" href="/qrarg/favicon-round-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#b91c1c" />
     <title>QRARG - Quantum Robotics & Automation Research Group</title>
     <meta
       name="description"
       content="Leading research organization in quantum robotics, artificial intelligence, and automation technologies"
     />
+    <style>
+      /* The QRARG loading mark (src/components/LogoLoader.jsx uses the same classes): the logo
+         inside a glowing red ring that keeps turning until the page is ready. Kept here so the
+         first screen shows it before the app's code and styles have arrived. */
+      .qr-loader { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; color: #6b7280; font: 500 13px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; letter-spacing: .01em; animation: qr-in .3s ease var(--qr-delay, 0ms) both; }
+      .qr-loader__mark { position: relative; display: block; width: var(--qr-size, 84px); height: var(--qr-size, 84px); }
+      .qr-loader__mark::before { content: ''; position: absolute; inset: -22%; border-radius: 50%; background: radial-gradient(closest-side, rgba(239, 68, 68, .3), rgba(239, 68, 68, 0)); animation: qr-halo 1.8s ease-in-out infinite; }
+      .qr-loader__logo { position: absolute; inset: 12%; border-radius: 50%; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(15, 23, 42, .06), 0 10px 26px -10px rgba(185, 28, 28, .6); animation: qr-breathe 1.8s ease-in-out infinite; }
+      .qr-loader__logo img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.1); }
+      .qr-loader__ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: qr-spin 1.2s linear infinite; filter: drop-shadow(0 0 2px #ff4b4b) drop-shadow(0 0 7px rgba(239, 68, 68, .8)); }
+      .qr-loader__ring circle { fill: none; stroke-width: 3.4; }
+      .qr-loader__track { stroke: rgba(220, 38, 38, .13); }
+      .qr-loader__arc { stroke: #ef2929; stroke-linecap: round; stroke-dasharray: 24 76; animation: qr-dash 1.6s ease-in-out infinite; }
+      .qr-loader__label { max-width: 22rem; text-align: center; }
+      .qr-loader__slow { display: block; margin-top: 6px; font-size: 12px; color: #9ca3af; animation: qr-in .4s ease both; }
+      .qr-loader--dark { color: rgba(255, 255, 255, .82); }
+      .qr-loader--dark .qr-loader__slow { color: rgba(255, 255, 255, .6); }
+      .qr-loader--dark .qr-loader__track { stroke: rgba(255, 255, 255, .16); }
+      @keyframes qr-spin { to { transform: rotate(360deg); } }
+      @keyframes qr-dash { 0% { stroke-dasharray: 5 95; stroke-dashoffset: 0; } 50% { stroke-dasharray: 48 52; stroke-dashoffset: -16; } 100% { stroke-dasharray: 5 95; stroke-dashoffset: -100; } }
+      @keyframes qr-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(.94); } }
+      @keyframes qr-halo { 0%, 100% { opacity: .5; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.05); } }
+      @keyframes qr-in { from { opacity: 0; } to { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) {
+        .qr-loader__ring, .qr-loader__logo { animation: none; }
+        .qr-loader__arc { animation: none; stroke-dasharray: 100 0; }
+      }
+      .qr-boot { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: #fff; }
+      .qr-boot .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    </style>
     <script>
       // Home page only: ask for the hero slides while the app's JavaScript is still loading,
       // and start downloading the first slide's photo as soon as its address is known.
-      // HeroSlider.jsx picks up this request instead of making its own.
+      // HeroSlider.jsx picks up this request instead of making its own. It gives up after
+      // 8 seconds, so a slow answer can never keep the slider waiting.
       if (location.pathname === '/qrarg/') {
-        window.__QRARG_SLIDES__ = fetch('/api/sliders/active/')
+        var slidesAbort = window.AbortController ? new AbortController() : null;
+        var slidesTimer = setTimeout(function () { if (slidesAbort) slidesAbort.abort(); }, 8000);
+        window.__QRARG_SLIDES__ = fetch('/api/sliders/active/', slidesAbort ? { signal: slidesAbort.signal } : {})
           .then(function (r) { return r.ok ? r.json() : null; })
-          .catch(function () { return null; });
+          .catch(function () { return null; })
+          .then(function (data) { clearTimeout(slidesTimer); return data; });
         window.__QRARG_SLIDES__.then(function (data) {
           if (!Array.isArray(data) || !data.length) return;
           var first = data.slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0) || a.id - b.id; })[0];
@@ -59,13 +94,31 @@
         });
       }
     </script>
-    <script type="module" crossorigin src="/qrarg/assets/index-BPcYU0TH.js"></script>
+    <script type="module" crossorigin src="/qrarg/assets/index-CkF4mUTx.js"></script>
     <link rel="modulepreload" crossorigin href="/qrarg/assets/vendor-C0V94Wrb.js">
-    <link rel="modulepreload" crossorigin href="/qrarg/assets/router-B7umTccy.js">
-    <link rel="modulepreload" crossorigin href="/qrarg/assets/icons-BSKSJZJN.js">
-    <link rel="stylesheet" crossorigin href="/qrarg/assets/index-C0J7scCF.css">
+    <link rel="modulepreload" crossorigin href="/qrarg/assets/icons-BOYKeLjU.js">
+    <link rel="modulepreload" crossorigin href="/qrarg/assets/router-SxDlet3v.js">
+    <link rel="stylesheet" crossorigin href="/qrarg/assets/index-TgjTO4nW.css">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="qr-boot" aria-busy="true">
+        <div class="qr-loader" role="status" style="--qr-size: 96px">
+          <span class="qr-loader__mark" aria-hidden="true">
+            <span class="qr-loader__logo"><img src="/qrarg/quantum_robotics_automation_research_group_logo.jpg" alt="" /></span>
+            <svg class="qr-loader__ring" viewBox="0 0 100 100" focusable="false">
+              <circle class="qr-loader__track" cx="50" cy="50" r="46" />
+              <circle class="qr-loader__arc" cx="50" cy="50" r="46" pathLength="100" />
+            </svg>
+          </span>
+          <span class="sr-only">Loading QRARG…</span>
+        </div>
+      </div>
+      <noscript>
+        <p style="font: 16px/1.5 system-ui, sans-serif; text-align: center; padding: 40vh 16px 0">
+          The QRARG website needs JavaScript. Please turn it on and reload the page.
+        </p>
+      </noscript>
+    </div>
   </body>
 </html>

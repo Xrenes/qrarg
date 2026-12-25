@@ -1,0 +1,1 @@
+import{j as e}from"./vendor-C0V94Wrb.js";function i(){return e.jsx("div",{"aria-hidden":"true",className:"pointer-events-none",children:e.jsx("div",{className:"page-hero__circuit bg-circuit"})})}export{i as P};
