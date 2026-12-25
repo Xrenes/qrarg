@@ -290,7 +290,7 @@ export function typeOf(p) {
   if (TYPES[p.profile_type]) return p.profile_type;
   const d = `${p.designation || ''} ${p.professional_title || ''}`;
   if (p.role === 'industry_researcher') return 'industry';
-  if (/qrarg/research assistant|\bra\b|ph\.?d|post-?doc|researcher|scientist/i.test(d) && !/professor|lecturer/i.test(d)) return 'researcher';
+  if (/research assistant|\bra\b|ph\.?d|post-?doc|researcher|scientist/i.test(d) && !/professor|lecturer/i.test(d)) return 'researcher';
   if (p.is_lead_researcher || /professor|lecturer|faculty/i.test(d) || (p.experience || []).some((e) => /professor|lecturer/i.test(e.position || ''))) return 'academic';
   return 'researcher';
 }
@@ -362,7 +362,7 @@ export function sectorOf(e) {
   if (e.sector) return e.sector;
   const t = `${e.position || ''}`;
   if (/professor|lecturer|faculty|teach|instructor|tutor/i.test(t)) return 'academic';
-  if (/qrarg/research|post-?doc|scientist|fellow/i.test(t)) return 'research';
+  if (/research|post-?doc|scientist|fellow/i.test(t)) return 'research';
   return 'industry';
 }
 export const isAcademic = (e) => ['academic', 'research'].includes(sectorOf(e));

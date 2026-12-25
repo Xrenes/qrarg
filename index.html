@@ -8,9 +8,9 @@
         // Everything the preview remembers belongs to this tab and goes when it is closed.
         try { Object.defineProperty(window, 'localStorage', { configurable: true, value: window.sessionStorage }); } catch (e) { /* keeps working */ }
         // A newer preview starts from its own content.
-        if (sessionStorage.getItem('qrarg-preview-version') !== 'my2yl6rw') {
+        if (sessionStorage.getItem('qrarg-preview-version') !== 'my2z8dyo') {
           sessionStorage.clear();
-          sessionStorage.setItem('qrarg-preview-version', 'my2yl6rw');
+          sessionStorage.setItem('qrarg-preview-version', 'my2z8dyo');
         }
         var backend = new Promise(function (resolve) { ready = resolve; });
         window.__QRARG_PREVIEW_SETUP__ = { base: base, home: "/qrarg/", fetch: real };
@@ -27,7 +27,7 @@
         };
       })();
     </script>
-    <script type="module" src="/qrarg/site-data/preview.js?v=my2yl6rw"></script>
+    <script type="module" src="/qrarg/site-data/preview.js?v=my2z8dyo"></script>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/qrarg/favicon-round.png" />
     <link rel="apple-touch-icon" href="/qrarg/favicon-round-192.png" />
