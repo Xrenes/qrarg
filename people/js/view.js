@@ -55,7 +55,7 @@ export async function renderDirectory(app, type) {
       </div></div>
     
     <div class="toolbar">
-      <div class="tabs" role="tablist" aria-label="Profile type">${[['all', 'Everyone', 'users'], ...Object.entries(TYPES).map(([id, t]) => [id, t.plural, t.icon])]
+      <div class="tabs" role="tablist" aria-label="Profile type">${[...Object.entries(TYPES).map(([id, t]) => [id, t.plural, t.icon]), ['all', 'Everyone', 'users']]
         .filter(([id]) => id === 'all' || count(id))
         .map(([id, label, ic]) => `<button class="tab${dir.type === id ? ' on' : ''}" data-type="${id}" role="tab" aria-selected="${dir.type === id}">${icon(ic)}${label} <small>${count(id)}</small></button>`)
         .join('')}</div>
