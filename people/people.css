@@ -94,11 +94,29 @@ nav.main > div > a.on { color: var(--red); border-bottom-color: var(--red); }
 .status.rejected { background: var(--red-50); color: var(--red-d); border-color: var(--red-200); }
 
 /* ---------------------------------------------------------------- directory */
-.hero { position: relative; text-align: center; padding: 56px 0 30px; }
-.hero h1 { font-size: clamp(32px, 5vw, 50px); letter-spacing: -.03em; margin: 0; }
+.hero { position: relative; isolation: isolate; text-align: center; padding: 56px 0 30px; }
+/* Same as the website's page headers (Awards, Publications): the circuit pattern across the full width, fading downwards. */
+.hero::before { content: ''; position: absolute; z-index: -1; top: -120px; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%23dc2626' stroke-opacity='.13' stroke-width='1.5'%3E%3Cpath d='M0 40h40l20 20h40M100 60v40l20 20h40M20 160v-40l20-20h20M160 20h-30l-10 10v30'/%3E%3Ccircle cx='100' cy='60' r='3'/%3E%3Ccircle cx='40' cy='100' r='3'/%3E%3Ccircle cx='120' cy='30' r='3'/%3E%3C/svg%3E");
+  -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent 90%); mask-image: linear-gradient(to bottom, #000 20%, transparent 90%); }
+.hero h1::after { content: ''; display: block; width: 72px; height: 4px; margin: 18px auto 0; border-radius: 9999px; background: linear-gradient(90deg, #b91c1c, #ef4444, #b91c1c); animation: hero-accent .8s cubic-bezier(.2, .7, .2, 1) .3s both; }
+@keyframes hero-accent { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .hero h1::after { animation: none; } }
+body { overflow-x: hidden; }
+.hero h1 { font-size: clamp(36px, 5vw, 48px); font-weight: 700; letter-spacing: -.025em; margin: 0; }
 .hero h1 b { color: var(--red); }
-.hero p { color: var(--muted); font-size: 17px; margin: 12px auto 0; max-width: 660px; line-height: 1.6; }
-.stats-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.hero p { color: #4b5563; font-size: 17px; margin: 24px auto 0; max-width: 768px; line-height: 1.65; }
+.stats-row { display: flex; justify-content: center; align-items: center; gap: 12px 32px; flex-wrap: wrap; margin-top: 40px; }
+/* Like the website's page stats (Awards, Publications): a tinted icon, the number, a small label. */
+.stat { display: inline-flex; align-items: center; gap: 10px; color: #111827; }
+.stat b { font-size: 18px; font-weight: 700; }
+.stat small { font-size: 13px; color: #4b5563; }
+.stat-ic { width: 32px; height: 32px; border-radius: 9999px; display: grid; place-items: center; }
+.stat-ic svg { width: 18px; height: 18px; }
+.stat.red .stat-ic { background: #fef2f2; color: #dc2626; }
+.stat.blue .stat-ic { background: #eff6ff; color: #2563eb; }
+.stat.purple .stat-ic { background: #faf5ff; color: #9333ea; }
+.stat.green .stat-ic { background: #f0fdf4; color: #16a34a; }
 .stat-pill { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-size: 14px; color: var(--ink2); box-shadow: var(--shadow); }
 .stat-pill b { color: var(--red); }
 .mine-bar { display: flex; align-items: center; gap: 14px; background: linear-gradient(120deg, var(--red-50), #fff); border: 1px solid var(--red-200); border-radius: var(--r); padding: 14px 18px; margin-bottom: 14px; flex-wrap: wrap; }

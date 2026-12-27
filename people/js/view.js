@@ -27,14 +27,14 @@ async function loadPeople() {
 
 export async function renderDirectory(app, type) {
   if (type && TYPES[type]) dir.type = type; // #/?type=academic, from the main menu
-  document.title = 'Peoples · QRARG';
-  app.innerHTML = `<div class="wrap"><div class="hero"><h1>QRARG <b>Peoples</b></h1><p>Academics, researchers and industry experts of the Quantum Robotics &amp; Automation Research Group.</p></div>
-    <div class="loading-block">${loaderHtml('Loading the people of QRARG')}</div></div>`;
+  document.title = 'Experts · QRARG';
+  app.innerHTML = `<div class="wrap"><div class="hero"><h1><b>QRARG</b> Experts</h1><p>Academics, researchers and industry experts of the Quantum Robotics &amp; Automation Research Group.</p></div>
+    <div class="loading-block">${loaderHtml('Loading the experts of QRARG')}</div></div>`;
   let people;
   try {
     people = await loadPeople();
   } catch (e) {
-    app.innerHTML = `<div class="wrap"><div class="hero"><h1>QRARG <b>Peoples</b></h1></div>${loadErrorHtml('The people of QRARG', e)}</div>`;
+    app.innerHTML = `<div class="wrap"><div class="hero"><h1><b>QRARG</b> Experts</h1></div>${loadErrorHtml('The experts of QRARG', e)}</div>`;
     return;
   }
   const real = people.filter((p) => !p.sample);
@@ -43,13 +43,15 @@ export async function renderDirectory(app, type) {
   const roles = [...new Set(real.map((p) => p.roleKey))].filter((r) => r !== 'member');
 
   app.innerHTML = `<div class="wrap">
-    <div class="hero"><h1>QRARG <b>Peoples</b></h1>
+    <div class="hero"><h1><b>QRARG</b> Experts</h1>
       <p>Academics, researchers and industry experts of the Quantum Robotics &amp; Automation Research Group. Open a profile for education, experience, teaching, publications and more.</p>
       <div class="stats-row">
-        <span class="stat-pill"><b>${real.length}</b> people</span>
-        <span class="stat-pill"><b>${real.filter((p) => ['academic', 'researcher'].includes(p.type)).length}</b> academics &amp; researchers</span>
-        <span class="stat-pill"><b>${real.filter((p) => p.type === 'industry').length}</b> industry experts</span>
-        <span class="stat-pill"><b>${areas.length}</b> research areas</span>
+        ${[
+          ['users', 'red', real.length, 'Experts'],
+          ['cap', 'blue', real.filter((p) => ['academic', 'researcher'].includes(p.type)).length, 'Academics &amp; Researchers'],
+          ['factory', 'purple', real.filter((p) => p.type === 'industry').length, 'Industry Experts'],
+          ['layers', 'green', areas.length, 'Research Areas'],
+        ].map(([ic, tone, n, label]) => `<span class="stat ${tone}"><span class="stat-ic">${icon(ic)}</span><b>${n}</b><small>${label}</small></span>`).join('')}
       </div></div>
     
     <div class="toolbar">
@@ -58,7 +60,7 @@ export async function renderDirectory(app, type) {
         .map(([id, label, ic]) => `<button class="tab${dir.type === id ? ' on' : ''}" data-type="${id}" role="tab" aria-selected="${dir.type === id}">${icon(ic)}${label} <small>${count(id)}</small></button>`)
         .join('')}</div>
       <div class="filters">
-        <label class="search">${icon('search')}<input id="q" placeholder="Search by name, position, institution or skill" value="${esc(dir.q)}" aria-label="Search people"></label>
+        <label class="search">${icon('search')}<input id="q" placeholder="Search by name, position, institution or skill" value="${esc(dir.q)}" aria-label="Search experts"></label>
         <select id="area" aria-label="Research area"><option value="">All research areas</option>${areas.map((a) => `<option${a === dir.area ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select>
         <select id="role" aria-label="QRARG role"><option value="">All QRARG roles</option>${roles.map((r) => `<option value="${esc(r)}"${r === dir.role ? ' selected' : ''}>${esc(ROLE_LABEL[r] || r)}</option>`).join('')}</select>
       </div>
@@ -190,7 +192,7 @@ const CV_ORDER = {
 
 
 export async function renderProfile(app, slug, draft = null) {
-  app.innerHTML = `<div class="wrap"><a class="back" href="#/">${icon('back')}All Peoples</a><div class="loading-block">${loaderHtml('Loading the profile')}</div></div>`;
+  app.innerHTML = `<div class="wrap"><a class="back" href="#/">${icon('back')}All Experts</a><div class="loading-block">${loaderHtml('Loading the profile')}</div></div>`;
   let p;
   let pubs = [], awards = [], projects = [], supervised = [];
   let preview = false;
@@ -220,12 +222,12 @@ export async function renderProfile(app, slug, draft = null) {
       supervised = d.status === 'fulfilled' ? list(d.value) : [];
     }
   } catch (e) {
-    app.innerHTML = `<div class="wrap"><a class="back" href="#/">${icon('back')}All Peoples</a>${
+    app.innerHTML = `<div class="wrap"><a class="back" href="#/">${icon('back')}All Experts</a>${
       e?.status === 404 ? '<p class="empty">This profile could not be found.</p>' : loadErrorHtml('This profile', e)
     }</div>`;
     return;
   }
-  document.title = `${p.display_name} · QRARG Peoples`;
+  document.title = `${p.display_name} · QRARG Experts`;
   const type = typeOf(p);
   const T = TYPES[type];
   const mine = session.user ? await myProfile() : null;
@@ -286,7 +288,7 @@ export async function renderProfile(app, slug, draft = null) {
   const VIEWS = [['simple', 'Summary'], ['full', 'Full profile'], ['cv', 'CV']];
 
   app.innerHTML = `<div class="wrap prof t-${type}">
-    <div class="prow"><a class="back" href="#/">${icon('back')}All Peoples</a>
+    <div class="prow"><a class="back" href="#/">${icon('back')}All Experts</a>
       <div class="chips">${canEdit ? `<a class="btn btn-red btn-sm" href="#/edit${isOwner ? '' : `/${encodeURIComponent(p.slug)}`}">${icon('edit')}${isOwner ? 'Edit my profile' : 'Edit profile'}</a>` : ''}
         <button class="btn btn-line btn-sm" id="printBtn" title="Print the CV, or save it as a PDF">${icon('print')}Print / PDF</button>${draft ? '' : `<button class="btn btn-line btn-sm" id="copyBtn">${icon('copy')}Copy link</button>`}</div></div>
     ${p.sample ? `<div class="notice">${icon('info')}<div><b>Sample profile.</b> The details are made up. It shows every section we discussed: full-time and part-time jobs, years per country, teaching subjects, supervision by level, industry applications, a publication breakdown, training and custom sections. Real profiles show a section as soon as it has data.</div></div>` : ''}
