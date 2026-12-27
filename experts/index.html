@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="robots" content="noindex" />
+    <script>
+      (function () {
+        var base = "/qrarg", real = window.fetch.bind(window), ready;
+        // Everything the preview remembers belongs to this tab and goes when it is closed.
+        try { Object.defineProperty(window, 'localStorage', { configurable: true, value: window.sessionStorage }); } catch (e) { /* keeps working */ }
+        // A newer preview starts from its own content.
+        if (sessionStorage.getItem('qrarg-preview-version') !== 'my69k8xa') {
+          sessionStorage.clear();
+          sessionStorage.setItem('qrarg-preview-version', 'my69k8xa');
+        }
+        var backend = new Promise(function (resolve) { ready = resolve; });
+        window.__QRARG_PREVIEW_SETUP__ = { base: base, home: "/qrarg/", fetch: real };
+        window.__QRARG_PREVIEW_READY__ = ready;
+        window.fetch = function (input, init) {
+          var url = new URL(typeof input === 'string' ? input : input.url || String(input), location.href);
+          var isData = url.origin === location.origin && /^\/(api|auth|research\/api|course\/api|adminportal\/api)\//.test(url.pathname);
+          if (!isData) return real(input, init);
+          if (url.pathname === '/api/contact-messages/' && init && init.method === 'POST') {
+            // Nobody would receive it, so do not say it was sent.
+            return Promise.resolve(new Response('{"detail":"Messages are not sent from this preview."}', { status: 403, headers: { 'Content-Type': 'application/json' } }));
+          }
+          return backend.then(function (handle) { return handle(url, init); });
+        };
+      })();
+    </script>
+    <script type="module" src="/qrarg/site-data/preview.js?v=my69k8xa"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experts · QRARG</title>
+<meta name="description" content="Academics, researchers and industry experts of the Quantum Robotics & Automation Research Group.">
+<script>
+// Opened as …/experts (no final slash)? Add it, so this folder's files are found.
+if (!/(\/|\.html?)$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);
+</script>
+<link rel="icon" type="image/png" href="../favicon-round.png">
+<link rel="stylesheet" href="people.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<!-- An exact copy of the main site's menu (src/components/Navbar.jsx, src/lib/siteMenu.js): change both together. -->
+<header class="top">
+  <div class="nav-in">
+    <a class="brand" href="/qrarg/" data-home aria-label="QRARG home">
+      <span class="logo"><img src="../quantum_robotics_automation_research_group_logo.jpg" alt="QRARG Logo"></span>
+      <span class="name"><span><b>Quantum Robotics &amp;</b></span><span><b>Automation Research Group</b></span></span>
+    </a>
+    <nav class="main" aria-label="Main">
+      <div class="row1">
+        <div class="items">
+          <a href="/qrarg/#about">About</a>
+          <a href="/qrarg/#research">Research Area</a>
+          <a href="/qrarg/#projects" data-page="/qrarg/projects">Projects</a>
+          <a href="/qrarg/#publications" data-page="/qrarg/publications">Publications</a>
+          <a href="/qrarg/#awards" data-page="/qrarg/awards">Awards</a>
+          <a href="/qrarg/#team" data-page="/qrarg/experts#/" class="on" aria-current="true" data-nav="experts">Experts</a>
+        </div>
+        <div class="acct pending" id="acct" style="visibility:hidden"><a class="join" href="/qrarg/join">Join Now</a></div>
+      </div>
+      <div class="row2">
+        <a href="/qrarg/products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/></svg>Products</a>
+        <a href="/qrarg/courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>Courses</a>
+      </div>
+    </nav>
+    <button type="button" class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"/><path d="M4 18h16"/><path d="M4 6h16"/></svg></button>
+  </div>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <div class="in">
+      <a href="/qrarg/#about">About</a>
+      <a href="/qrarg/#research">Research Area</a>
+      <a href="/qrarg/#projects" data-page="/qrarg/projects">Projects</a>
+      <a href="/qrarg/#publications" data-page="/qrarg/publications">Publications</a>
+      <a href="/qrarg/#awards" data-page="/qrarg/awards">Awards</a>
+      <a href="/qrarg/#team" data-page="/qrarg/experts#/" class="on" data-nav="experts">Experts</a>
+      <a href="/qrarg/products">Products</a>
+      <a href="/qrarg/courses">Courses</a>
+      <div class="macct pending" id="macct" style="visibility:hidden"><a class="join" href="/qrarg/join">Join Now</a></div>
+    </div>
+  </div>
+</header>
+<script>
+  // Same rule as the main site's menu (src/lib/siteMenu.js): this is a full page, so from here the
+  // menu goes straight to full pages until the logo is clicked.
+  sessionStorage.setItem('qrarg-explore', '1');
+  document.querySelectorAll('header [data-page]').forEach((a) => { a.href = a.dataset.page; });
+  document.querySelector('header [data-home]').addEventListener('click', () => sessionStorage.removeItem('qrarg-explore'));
+  // Mobile menu: the same button and list as the main site.
+  (() => {
+    const btn = document.getElementById('burger'), panel = document.getElementById('mobile-menu');
+    const x = '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', bars = '<path d="M4 12h16"/><path d="M4 18h16"/><path d="M4 6h16"/>';
+    const set = (open) => { panel.hidden = !open; btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); btn.querySelector('svg').innerHTML = open ? x : bars; };
+    btn.addEventListener('click', () => set(panel.hidden));
+    panel.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
+    window.addEventListener('hashchange', () => set(false));
+  })();
+</script>
+
+<main id="app"><div class="wrap"><div class="loading-block" style="min-height:60vh"><div class="qr-loader" role="status"><span class="qr-loader__mark" aria-hidden="true"><span class="qr-loader__logo"><img src="../quantum_robotics_automation_research_group_logo.jpg" alt=""></span><svg class="qr-loader__ring" viewBox="0 0 100 100" focusable="false"><circle class="qr-loader__track" cx="50" cy="50" r="46"/><circle class="qr-loader__arc" cx="50" cy="50" r="46" pathLength="100"/></svg></span><span class="qr-loader__label">Loading QRARG Experts…</span></div></div></div></main>
+
+<div id="toasts" aria-live="polite"></div>
+<!-- Same footer as the main site (src/components/Footer.jsx): change both together. -->
+<footer class="site">
+  <div class="cols">
+    <div>
+      <a class="fbrand" href="/qrarg/"><img src="../quantum_robotics_automation_research_group_logo.jpg" alt="QRARG"><span>Quantum Robotics &amp;<br>Automation Research Group</span></a>
+      <p>Pioneering the future of quantum robotics and AI through cutting-edge research and innovation.</p>
+    </div>
+    <div>
+      <h2>Research</h2>
+      <ul>
+        <li><a href="/qrarg/research/robotics">Robotics &amp; Automation</a></li>
+        <li><a href="/qrarg/research/artificial-intelligence">Artificial Intelligence</a></li>
+        <li><a href="/qrarg/research/quantum-computing">Quantum Computing</a></li>
+        <li><a href="/qrarg/publications">Publications</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Programs</h2>
+      <ul>
+        <li><a href="/qrarg/join">Internship Program</a></li>
+        <li><a href="/qrarg/join">QRARG Membership</a></li>
+        <li><a href="/qrarg/join">Research Collaboration</a></li>
+        <li><a href="/qrarg/awards">Awards &amp; Recognition</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Company</h2>
+      <ul>
+        <li><a href="/qrarg/#about">About Us</a></li>
+        <li><a href="/qrarg/#team">Experts</a></li>
+        <li><a href="/qrarg/courses">Courses</a></li>
+        <li><a href="/qrarg/#contact">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="copy">© <span id="year">2026</span> Quantum Robotics &amp; Automation Research Group (QRARG). All rights reserved.</p>
+</footer>
+</body>
+</html>
